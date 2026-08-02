@@ -1,0 +1,217 @@
+{
+  "name": "Nexo IA - Manejador de Errores Global",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c7511871-9178-549b-b890-0288e58ab111",
+      "name": "TRG - Error Trigger Global",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        300
+      ],
+      "notes": "Se dispara ante CUALQUIER fallo no capturado del flujo principal. Se enlaza en Settings > Error Workflow.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b5723c0-0ba7-5b0a-8166-13e71a6505a6",
+              "name": "airtable_base_id",
+              "value": "appGQx75f5oiCwjkJ",
+              "type": "string"
+            },
+            {
+              "id": "ac8adfbb-a571-5f55-a880-757095c6e2ce",
+              "name": "tbl_logs",
+              "value": "tblH0tD3uLogdM48m",
+              "type": "string"
+            },
+            {
+              "id": "15d10a5e-d45c-56d0-9f89-3fa7e55af520",
+              "name": "email_operaciones",
+              "value": "brunoisola12@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "57879949-a5a0-5961-ab5a-5f9f1347bb65",
+              "name": "nombre_remitente",
+              "value": "Nexo IA - Monitor",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "31580187-70f3-5f6d-a92c-5cfda4f4a337",
+      "name": "CFG - Parametros de Alerta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Normaliza el item que entrega el Error Trigger para poder loguearlo sin romperse.\nconst e = $input.first().json || {};\nconst ex = e.execution || e.trigger || {};\nconst wf = e.workflow || {};\nconst err = ex.error || {};\n\nreturn [{ json: {\n  ejecucion_id: String(ex.id || 'sin-id'),\n  workflow_id: String(wf.id || ''),\n  workflow_nombre: String(wf.name || 'desconocido'),\n  nodo_fallido: String(ex.lastNodeExecuted || 'trigger o nodo inicial'),\n  modo: String(ex.mode || ''),\n  url_ejecucion: String(ex.url || ''),\n  mensaje: String(err.message || 'Sin mensaje de error').slice(0, 900),\n  stack: String(err.stack || '').slice(0, 1500),\n  ocurrido_en: new Date().toISOString()\n}}];"
+      },
+      "id": "a5ad1bdd-d779-53fe-963c-207b5dcb0b0f",
+      "name": "PREP - Normalizar Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "record",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "={{ $('CFG - Parametros de Alerta').first().json.airtable_base_id }}",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('CFG - Parametros de Alerta').first().json.tbl_logs }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "Ejecucion_ID": "={{ $json.ejecucion_id }}",
+            "Etapa": "Fallo_No_Controlado",
+            "Resultado": "Error",
+            "Modelo_Usado": "n/a",
+            "Nodo_Fallido": "={{ $json.nodo_fallido }}",
+            "Mensaje_Error": "={{ $json.mensaje }}",
+            "Payload_Recibido": "={{ $json.stack }}"
+          }
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "63a7b64b-e850-5fe1-918c-ee35dc2894ed",
+      "name": "ERR - Registrar Fallo No Controlado",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        200,
+        300
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "REEMPLAZAR_ID_CRED_AIRTABLE",
+          "name": "Airtable - Nexo IA"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "notes": "Persiste el fallo aunque el flujo principal haya muerto. Alimenta la tasa de errores del dashboard.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('CFG - Parametros de Alerta').first().json.email_operaciones }}",
+        "subject": "={{ '[CAIDA] ' + $('PREP - Normalizar Error').first().json.workflow_nombre + ' fallo en ' + $('PREP - Normalizar Error').first().json.nodo_fallido }}",
+        "emailType": "html",
+        "message": "={{ '<div style=\"font-family:Arial,sans-serif\">' + '<h2>Fallo no controlado en el motor de leads</h2>' + '<p><b>Workflow:</b> ' + $('PREP - Normalizar Error').first().json.workflow_nombre + '</p>' + '<p><b>Nodo:</b> ' + $('PREP - Normalizar Error').first().json.nodo_fallido + '</p>' + '<p><b>Ejecucion:</b> ' + $('PREP - Normalizar Error').first().json.ejecucion_id + '</p>' + '<p><b>Mensaje:</b> ' + $('PREP - Normalizar Error').first().json.mensaje + '</p>' + '<p><a href=\"' + $('PREP - Normalizar Error').first().json.url_ejecucion + '\">Abrir la ejecucion en n8n</a></p>' + '<pre style=\"background:#f5f5f5;padding:10px;font-size:11px;overflow:auto\">' + $('PREP - Normalizar Error').first().json.stack + '</pre></div>' }}",
+        "options": {
+          "senderName": "={{ $('CFG - Parametros de Alerta').first().json.nombre_remitente }}",
+          "appendAttribution": false
+        }
+      },
+      "id": "2f45be50-45b1-5c37-b426-3d1f95097823",
+      "name": "ALERT - Notificar Caida a Operaciones",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR_ID_CRED_GMAIL",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "TRG - Error Trigger Global": {
+      "main": [
+        [
+          {
+            "node": "CFG - Parametros de Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CFG - Parametros de Alerta": {
+      "main": [
+        [
+          {
+            "node": "PREP - Normalizar Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PREP - Normalizar Error": {
+      "main": [
+        [
+          {
+            "node": "ERR - Registrar Fallo No Controlado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ERR - Registrar Fallo No Controlado": {
+      "main": [
+        [
+          {
+            "node": "ALERT - Notificar Caida a Operaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "pinData": {},
+  "tags": []
+}

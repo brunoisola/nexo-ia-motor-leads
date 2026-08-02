@@ -1,0 +1,14 @@
+# Nunca versionar secretos
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+*credentials*.json
+.n8n/
+build/
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/

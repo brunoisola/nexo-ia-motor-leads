@@ -1,0 +1,12 @@
+{
+  "_descripcion": "Debe puntuar por debajo de 40. Se archiva sin gastar el modelo caro.",
+  "nombre": "Juan Perez",
+  "email": "juanp1998@gmail.com",
+  "telefono": "",
+  "cargo": "",
+  "empresa": "",
+  "empleados": 1,
+  "presupuesto": 0,
+  "origen": "Web",
+  "mensaje": "hola queria saber si me arreglan la impresora de casa que no imprime en color gracias"
+}

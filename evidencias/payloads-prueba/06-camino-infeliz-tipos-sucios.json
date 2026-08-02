@@ -1,0 +1,12 @@
+{
+  "_descripcion": "CAMINO INFELIZ 3. presupuesto viene como string con simbolos. El casteo debe convertirlo a numero, no romper la comparacion del router.",
+  "nombre": "Roberto Salas",
+  "email": "r.salas@clinicasalud.com",
+  "telefono": "+5491155556666",
+  "cargo": "Director Medico",
+  "empresa": "Clinica Salud",
+  "empleados": "sesenta",
+  "presupuesto": "USD 8.500,00",
+  "origen": "Evento",
+  "mensaje": "Tenemos 22 por ciento de ausentismo en los turnos de nuestras tres sedes y el equipo de recepcion no da abasto llamando para confirmar. Queremos resolverlo antes de fin de anio."
+}

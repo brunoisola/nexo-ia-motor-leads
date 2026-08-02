@@ -1,0 +1,12 @@
+{
+  "_descripcion": "Debe caer entre 40 y 74. Se encola en nurture y NO se contacta.",
+  "nombre": "Diego Ferrer",
+  "email": "diego@estudioferrer.com",
+  "telefono": "+5491133332222",
+  "cargo": "Contador",
+  "empresa": "Estudio Ferrer",
+  "empleados": 8,
+  "presupuesto": 1200,
+  "origen": "LinkedIn",
+  "mensaje": "Hola, estoy viendo opciones para ordenar la respuesta a consultas que nos llegan por la web. Todavia no tenemos definido presupuesto ni fecha, estamos explorando el mercado."
+}

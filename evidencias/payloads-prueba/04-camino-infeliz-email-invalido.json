@@ -1,0 +1,12 @@
+{
+  "_descripcion": "CAMINO INFELIZ 1. Email roto: debe cortar en VAL, loguear el error y devolver 400.",
+  "nombre": "Sin Email Valido",
+  "email": "esto-no-es-un-email",
+  "telefono": "+5491100000000",
+  "cargo": "Gerente",
+  "empresa": "Empresa Test",
+  "empleados": 20,
+  "presupuesto": 5000,
+  "origen": "Web",
+  "mensaje": "Quiero automatizar el proceso de facturacion de mi empresa que hoy lleva demasiado tiempo manual."
+}

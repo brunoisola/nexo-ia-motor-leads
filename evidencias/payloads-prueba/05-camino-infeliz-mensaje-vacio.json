@@ -1,0 +1,12 @@
+{
+  "_descripcion": "CAMINO INFELIZ 2. Sin mensaje: debe cortar en VAL y devolver 400.",
+  "nombre": "Lucia Gomez",
+  "email": "lucia.gomez@empresa.com",
+  "telefono": "",
+  "cargo": "CEO",
+  "empresa": "Empresa Grande SA",
+  "empleados": 300,
+  "presupuesto": 25000,
+  "origen": "Referido",
+  "mensaje": "hola"
+}
